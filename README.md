@@ -1,6 +1,3 @@
-# canyonfogg.github.io
-Public Hosted HTML Frontend with everything i follow and learn day to day.
-<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
