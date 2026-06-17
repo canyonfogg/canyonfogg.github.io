@@ -37,7 +37,7 @@ body{
 
 /* ── TOPBAR ── */
 .bar{
-  position:fixed;top:0;left:0;right:0;z-index:50;
+  position:fixed;top:0;left:0;right:0;z-index:90;
   height:calc(var(--bar-h) + var(--sat));
   padding-top:var(--sat);
   background:rgba(0,0,0,.85);
@@ -99,7 +99,7 @@ body{
 /* ── MOB CATS STRIP ── */
 .mob-cats{
   display:none;
-  position:fixed;left:0;right:0;z-index:40;
+  position:fixed;left:0;right:0;z-index:91;
   background:rgba(0,0,0,.85);
   backdrop-filter:blur(30px) saturate(1.8);
   -webkit-backdrop-filter:blur(30px) saturate(1.8);
@@ -312,7 +312,7 @@ body{
 .fab svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 
 /* ── DETAIL SHEET ── */
-.det-bg{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);align-items:flex-end;justify-content:center;}
+.det-bg{display:none;position:fixed;inset:0;top:calc(var(--bar-h) + var(--sat));z-index:85;background:rgba(0,0,0,.65);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);align-items:flex-end;justify-content:center;}
 .det-bg.open{display:flex;animation:fd .2s ease;}
 @keyframes fd{from{opacity:0}to{opacity:1}}
 .det-sheet{
@@ -537,6 +537,17 @@ body{
 .det-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;}
 .det-tag{font-size:10px;padding:2px 8px;border-radius:12px;background:#2c2c2e;color:#636366;cursor:pointer;}
 .det-tag:hover{color:#0a84ff;}
+
+.det-back{
+  display:none;
+  align-items:center;gap:6px;
+  padding:10px 16px 6px;
+  cursor:pointer;color:var(--blue);font-size:14px;font-weight:500;
+}
+.det-back svg{width:18px;height:18px;stroke:var(--blue);flex-shrink:0;}
+@media(max-width:639px){
+  .det-back{display:flex;}
+}
 </style>
 </head>
 <body>
@@ -816,6 +827,10 @@ body{
 <!-- DETAIL SHEET -->
 <div class="det-bg" id="det-bg" onclick="closeDet(event)">
   <div class="det-sheet" id="det-sheet">
+    <div class="det-back" onclick="closeDet()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </div>
     <div class="det-handle"></div>
     <div class="det-head">
       <div class="det-cat" id="d-cat"></div>
