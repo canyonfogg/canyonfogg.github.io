@@ -527,6 +527,16 @@ body{
 .home-pinned-arr{color:var(--lbl3);margin-left:auto;flex-shrink:0;}
 .home-pinned-arr svg{width:14px;height:14px;}
 
+
+/* ── TAGS ─────────────────────────────── */
+.tag-filter-row{padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.tag-pill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;background:#2c2c2e;color:#98989d;cursor:pointer;border:1px solid transparent;transition:all .15s;white-space:nowrap;}
+.tag-pill:hover{color:#fff;border-color:#444;}
+.tag-pill.active{background:#0a84ff22;color:#0a84ff;border-color:#0a84ff55;}
+.tag-clear-btn{font-size:11px;color:#0a84ff;cursor:pointer;display:none;margin-left:4px;}
+.det-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;}
+.det-tag{font-size:10px;padding:2px 8px;border-radius:12px;background:#2c2c2e;color:#636366;cursor:pointer;}
+.det-tag:hover{color:#0a84ff;}
 </style>
 </head>
 <body>
@@ -815,6 +825,7 @@ body{
       <div><div class="det-sec-lbl">Key Points</div><ul class="kp-list" id="d-kps"></ul></div>
       <div><div class="det-sec-lbl">Protocol Steps</div><ol class="step-list" id="d-steps"></ol></div>
       <div><div class="det-sec-lbl">Mechanism</div><div class="mech-box" id="d-mech"></div></div>
+    <div class="det-tags" id="d-tags"></div>
     </div>
     <button class="det-close" onclick="closeDet()">Done</button>
   </div>
@@ -908,7 +919,9 @@ function card(p,n){
     +'</div></div>';
 }
 function render(){
-  var panel=document.getElementById('panel'), f=filtered();
+  var row=document.getElementById('tag-row');if(row)row.style.display='flex';
+  buildTagRow();
+  var panel=document.getElementById('panel'), f=tagFilteredP();
   document.getElementById('cnt').textContent=f.length+' protocols';
   var h='';
   if(sq){
@@ -941,6 +954,7 @@ function openDet(id){
   document.getElementById('d-kps').innerHTML=(p.keyPoints||[]).map(function(k){return '<li>'+e(k)+'</li>';}).join('');
   document.getElementById('d-steps').innerHTML=(p.protocol||[]).map(function(s){return '<li>'+e(s)+'</li>';}).join('');
   document.getElementById('d-mech').textContent=p.mechanism||'';
+  document.getElementById('d-tags').innerHTML=detTagsHTML(p.tags||[]);
   document.getElementById('det-bg').classList.add('open');
 }
 function closeDet(ev){if(!ev||ev.target===document.getElementById('det-bg'))document.getElementById('det-bg').classList.remove('open');}
@@ -1085,6 +1099,7 @@ function showPanel(){
   curView='protocols';
 }
 function goHome(){
+  var row=document.getElementById('tag-row');if(row)row.style.display='none';
   document.getElementById('home-view').style.display='';
   document.getElementById('panel').style.display='none';
   document.querySelectorAll('.nav-item').forEach(function(x){x.classList.remove('on');});
@@ -1151,6 +1166,58 @@ buildNav(); goHome();
   }
   upd(mq); mq.addEventListener('change',upd);
 })();
+
+/* ── TAG SYSTEM ─────────────────────────────────────────── */
+var activeTags=new Set();
+
+function allGoalTags(){
+  var t=[];
+  P.forEach(function(p){(p.tags||[]).forEach(function(tag){if(tag.startsWith('goal/')&&t.indexOf(tag)===-1)t.push(tag);});});
+  return t.sort();
+}
+
+function buildTagRow(){
+  var row=document.getElementById('tag-row');
+  if(!row)return;
+  var tags=allGoalTags();
+  var h='';
+  tags.forEach(function(t){
+    var label=t.replace('goal/','');
+    var active=activeTags.has(t)?' active':'';
+    h+='<span class="tag-pill'+active+'" data-tag="'+t+'" onclick="toggleTag(this.dataset.tag)">'+label+'</span>';
+  });
+  h+='<span class="tag-clear-btn" id="tag-clear" onclick="clearTags()">✕ clear</span>';
+  row.innerHTML=h;
+  var cl=document.getElementById('tag-clear');
+  if(cl) cl.style.display=activeTags.size?'inline':'none';
+}
+
+function toggleTag(tag){
+  if(activeTags.has(tag))activeTags.delete(tag);
+  else activeTags.add(tag);
+  render();
+}
+
+function clearTags(){activeTags.clear();render();}
+
+function tagFilteredP(){
+  var base=filtered();
+  if(!activeTags.size)return base;
+  return base.filter(function(p){
+    var pt=p.tags||[];
+    var ok=true;
+    activeTags.forEach(function(t){if(pt.indexOf(t)===-1)ok=false;});
+    return ok;
+  });
+}
+
+function detTagsHTML(tags){
+  if(!tags||!tags.length)return '';
+  return (tags||[]).map(function(t){
+    return '<span class="det-tag" data-tag="'+t+'" onclick="toggleTag(this.dataset.tag);closeDet()">'+t+'</span>';
+  }).join('');
+}
+
 </script>
 </body>
 </html>
